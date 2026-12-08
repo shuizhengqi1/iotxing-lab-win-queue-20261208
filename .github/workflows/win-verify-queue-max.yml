@@ -1,14 +1,16 @@
 name: win-verify-queue-max
 run-name: queue-max slot=${{ inputs.slot }}
 on:
+  pull_request:
   workflow_dispatch:
     inputs:
       slot:
         description: "which PR this validation stands for"
-        required: true
+        required: false
+        default: "pr-event"
       sleep_seconds:
         description: "how long the scarce Windows box is busy"
-        required: true
+        required: false
         default: "60"
 concurrency:
   group: windows-box-max
