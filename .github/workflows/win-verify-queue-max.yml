@@ -1,0 +1,28 @@
+name: win-verify-queue-max
+run-name: queue-max slot=${{ inputs.slot }}
+on:
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: "which PR this validation stands for"
+        required: true
+      sleep_seconds:
+        description: "how long the scarce Windows box is busy"
+        required: true
+        default: "60"
+concurrency:
+  group: windows-box-max
+  cancel-in-progress: false
+  queue: max
+jobs:
+  win-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: record start
+        run: |
+          echo "SLOT=${{ inputs.slot }} START=$(date -u +%Y-%m-%dT%H:%M:%SZ) RUN_ID=${{ github.run_id }}"
+      - name: pretend Windows validation
+        run: sleep "${{ inputs.sleep_seconds }}"
+      - name: record end
+        run: |
+          echo "SLOT=${{ inputs.slot }} END=$(date -u +%Y-%m-%dT%H:%M:%SZ) RUN_ID=${{ github.run_id }}"
