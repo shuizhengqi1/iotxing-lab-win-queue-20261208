@@ -1,5 +1,5 @@
 name: win-verify-queue-max
-run-name: queue-max slot=${{ inputs.slot }}
+run-name: windows-box-max pr=${{ inputs.slot || github.event.pull_request.number }}
 on:
   pull_request:
   workflow_dispatch:
@@ -7,11 +7,11 @@ on:
       slot:
         description: "which PR this validation stands for"
         required: false
-        default: "pr-event"
+        default: "manual"
       sleep_seconds:
         description: "how long the scarce Windows box is busy"
         required: false
-        default: "60"
+        default: "75"
 concurrency:
   group: windows-box-max
   cancel-in-progress: false
@@ -22,9 +22,9 @@ jobs:
     steps:
       - name: record start
         run: |
-          echo "SLOT=${{ inputs.slot }} START=$(date -u +%Y-%m-%dT%H:%M:%SZ) RUN_ID=${{ github.run_id }}"
+          echo "EVENT=${{ github.event_name }} PR=${{ inputs.slot || github.event.pull_request.number }} HEAD=${{ github.event.pull_request.head.sha || github.sha }} START=$(date -u +%Y-%m-%dT%H:%M:%SZ) RUN_ID=${{ github.run_id }}"
       - name: pretend Windows validation
-        run: sleep "${{ inputs.sleep_seconds }}"
+        run: sleep "${{ inputs.sleep_seconds || '75' }}"
       - name: record end
         run: |
-          echo "SLOT=${{ inputs.slot }} END=$(date -u +%Y-%m-%dT%H:%M:%SZ) RUN_ID=${{ github.run_id }}"
+          echo "EVENT=${{ github.event_name }} PR=${{ inputs.slot || github.event.pull_request.number }} END=$(date -u +%Y-%m-%dT%H:%M:%SZ) RUN_ID=${{ github.run_id }}"
